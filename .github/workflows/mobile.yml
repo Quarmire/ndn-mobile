@@ -1,6 +1,7 @@
 name: CI — ndn-mobile (cross-compile)
 
-# Depends on ndn-rs + ndn-ext via ../ path deps → sibling checkout.
+# Depends on ndn-rs + ndn-ext + ndn-radio (ndn-phy-ble, ndn-coding) + ndn-radio-drivers (ndn-frame-io,
+# pulled in by ndn-coding) via ../ path deps → sibling checkouts. Bump the pins together.
 
 on:
   push:
@@ -22,9 +23,13 @@ jobs:
       - uses: actions/checkout@v4
         with: { path: ndn-mobile }
       - uses: actions/checkout@v4
-        with: { repository: "${{ github.repository_owner }}/ndn-rs", ref: 9717d7f7d72c864ebdf0eb7f4fec061396ed10bd, path: ndn-rs } # pinned sibling; bump deliberately
+        with: { repository: "${{ github.repository_owner }}/ndn-rs", ref: 93233becb03562153f4d290a50ae0e85985a7e08, path: ndn-rs } # pinned sibling; bump deliberately
       - uses: actions/checkout@v4
-        with: { repository: "${{ github.repository_owner }}/ndn-ext", ref: f417cabd7010841b650e3ad6e36f7e069affedfc, path: ndn-ext } # pinned sibling; bump deliberately
+        with: { repository: "${{ github.repository_owner }}/ndn-ext", ref: cdc2bcc5e27f79ed128e45e979453a838346ebe6, path: ndn-ext } # pinned sibling; bump deliberately
+      - uses: actions/checkout@v4
+        with: { repository: "${{ github.repository_owner }}/ndn-radio", ref: 55514d1bdf63ef1628b1db388d9d694baededc24, path: ndn-radio } # pinned sibling (ndn-phy-ble, ndn-coding); bump deliberately
+      - uses: actions/checkout@v4
+        with: { repository: "${{ github.repository_owner }}/ndn-radio-drivers", ref: 985cd9d70ce0664c6b622da29545c6aa2cd0448c, path: ndn-radio-drivers } # pinned sibling (ndn-frame-io, via ndn-radio); bump deliberately
       - uses: dtolnay/rust-toolchain@stable
         with: { targets: aarch64-apple-ios }
       - uses: Swatinem/rust-cache@v2
@@ -40,9 +45,13 @@ jobs:
       - uses: actions/checkout@v4
         with: { path: ndn-mobile }
       - uses: actions/checkout@v4
-        with: { repository: "${{ github.repository_owner }}/ndn-rs", ref: 9717d7f7d72c864ebdf0eb7f4fec061396ed10bd, path: ndn-rs } # pinned sibling; bump deliberately
+        with: { repository: "${{ github.repository_owner }}/ndn-rs", ref: 93233becb03562153f4d290a50ae0e85985a7e08, path: ndn-rs } # pinned sibling; bump deliberately
       - uses: actions/checkout@v4
-        with: { repository: "${{ github.repository_owner }}/ndn-ext", ref: f417cabd7010841b650e3ad6e36f7e069affedfc, path: ndn-ext } # pinned sibling; bump deliberately
+        with: { repository: "${{ github.repository_owner }}/ndn-ext", ref: cdc2bcc5e27f79ed128e45e979453a838346ebe6, path: ndn-ext } # pinned sibling; bump deliberately
+      - uses: actions/checkout@v4
+        with: { repository: "${{ github.repository_owner }}/ndn-radio", ref: 55514d1bdf63ef1628b1db388d9d694baededc24, path: ndn-radio } # pinned sibling (ndn-phy-ble, ndn-coding); bump deliberately
+      - uses: actions/checkout@v4
+        with: { repository: "${{ github.repository_owner }}/ndn-radio-drivers", ref: 985cd9d70ce0664c6b622da29545c6aa2cd0448c, path: ndn-radio-drivers } # pinned sibling (ndn-frame-io, via ndn-radio); bump deliberately
       - uses: dtolnay/rust-toolchain@stable
         with: { targets: aarch64-linux-android }
       - uses: Swatinem/rust-cache@v2
@@ -60,9 +69,13 @@ jobs:
       - uses: actions/checkout@v4
         with: { path: ndn-mobile }
       - uses: actions/checkout@v4
-        with: { repository: "${{ github.repository_owner }}/ndn-rs", ref: 9717d7f7d72c864ebdf0eb7f4fec061396ed10bd, path: ndn-rs } # pinned sibling; bump deliberately
+        with: { repository: "${{ github.repository_owner }}/ndn-rs", ref: 93233becb03562153f4d290a50ae0e85985a7e08, path: ndn-rs } # pinned sibling; bump deliberately
       - uses: actions/checkout@v4
-        with: { repository: "${{ github.repository_owner }}/ndn-ext", ref: f417cabd7010841b650e3ad6e36f7e069affedfc, path: ndn-ext } # pinned sibling; bump deliberately
+        with: { repository: "${{ github.repository_owner }}/ndn-ext", ref: cdc2bcc5e27f79ed128e45e979453a838346ebe6, path: ndn-ext } # pinned sibling; bump deliberately
+      - uses: actions/checkout@v4
+        with: { repository: "${{ github.repository_owner }}/ndn-radio", ref: 55514d1bdf63ef1628b1db388d9d694baededc24, path: ndn-radio } # pinned sibling (ndn-phy-ble, ndn-coding); bump deliberately
+      - uses: actions/checkout@v4
+        with: { repository: "${{ github.repository_owner }}/ndn-radio-drivers", ref: 985cd9d70ce0664c6b622da29545c6aa2cd0448c, path: ndn-radio-drivers } # pinned sibling (ndn-frame-io, via ndn-radio); bump deliberately
       # ndn-link's fault layer (feature fault-injection) is for tests: it must not
       # be on in the library the apps ship. The file is the same in ndn-ext,
       # ndn-fwd and ndn-mobile; it resolves the feature graph and builds nothing.
