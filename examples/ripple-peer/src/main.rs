@@ -92,18 +92,7 @@ async fn run() -> Result<()> {
         .join(".ripple-peer");
     std::fs::create_dir_all(&id_dir).ok();
     let id_path = id_dir.join(name_str.trim_start_matches('/').replace('/', "_"));
-    // This example builds in no OS keychain: its key is kept in a file,
-    // recorded in the PIB (`custody.toml new_keys`) before the first key.
-    let pib = ndn_security::FilePib::new(&id_path, None)
-        .map_err(|e| anyhow::anyhow!("identity PIB: {e}"))?;
-    if pib
-        .new_keys()
-        .map_err(|e| anyhow::anyhow!("identity PIB: {e}"))?
-        .is_none()
-    {
-        pib.set_new_keys(ndn_security::KeyStore::File)
-            .map_err(|e| anyhow::anyhow!("identity PIB: {e}"))?;
-    }
+    identity_pib(&id_path)?;
     let keychain = ndn_security::KeyChain::open_or_create(&id_path, &name_str, None)
         .map_err(|e| anyhow::anyhow!("identity: {e}"))?;
     let pinned: Option<ndn_security::Certificate> = match std::env::var("RIPPLE_TRUST") {
@@ -193,4 +182,72 @@ async fn run() -> Result<()> {
         _ => usage(),
     }
     Ok(())
+}
+
+/// The identity PIB at `path`, ready for its key. This example builds in no
+/// OS keychain, so its key is kept in a file: a PIB it makes records `file`
+/// (`custody.toml new_keys`) before the first key; an existing PIB must
+/// record its store already — nothing rewrites the owner's choice — and one
+/// that records none is refused with what to do.
+fn identity_pib(path: &std::path::Path) -> Result<()> {
+    if !path.join("keys").exists() {
+        ndn_security::FilePib::create(path, None, ndn_security::KeyStore::File)
+            .map_err(|e| anyhow::anyhow!("identity PIB: {e}"))?;
+        return Ok(());
+    }
+    let recorded = ndn_security::FilePib::open(path, None)
+        .and_then(|pib| pib.new_keys())
+        .map_err(|e| anyhow::anyhow!("identity PIB: {e}"))?;
+    if recorded.is_none() {
+        let refusal = ndn_security::KeyStoreRefusal::NoDefault {
+            pib: path.display().to_string(),
+            reason: "ripple-peer builds in no OS keychain".into(),
+        };
+        bail!("no-default-key-store: {refusal}");
+    }
+    Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn scratch(what: &str) -> std::path::PathBuf {
+        let dir = std::env::temp_dir().join(format!("ripple-peer-{what}-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        dir
+    }
+
+    /// An existing PIB that records no store for new keys is refused with
+    /// what to do, and left unrecorded: nothing rewrites its choice.
+    #[test]
+    fn an_existing_pib_without_a_policy_is_refused_and_left_alone() {
+        let dir = scratch("given");
+        ndn_security::FilePib::new(&dir, None).unwrap();
+        let err = identity_pib(&dir).unwrap_err().to_string();
+        assert!(err.contains("no-default-key-store"), "{err}");
+        assert_eq!(
+            ndn_security::FilePib::open(&dir, None)
+                .unwrap()
+                .new_keys()
+                .unwrap(),
+            None
+        );
+        std::fs::remove_dir_all(&dir).unwrap();
+    }
+
+    /// A PIB the peer makes itself records `file`.
+    #[test]
+    fn a_pib_the_peer_makes_records_file() {
+        let dir = scratch("made");
+        identity_pib(&dir).unwrap();
+        assert_eq!(
+            ndn_security::FilePib::open(&dir, None)
+                .unwrap()
+                .new_keys()
+                .unwrap(),
+            Some(ndn_security::KeyStore::File)
+        );
+        std::fs::remove_dir_all(&dir).unwrap();
+    }
 }
