@@ -89,18 +89,19 @@ impl ContextStore for AppContexts {
 
     /// The app keeps no marks here, so an introduction's offline adoption is
     /// refused (fail closed) until the app persists marks itself.
-    fn mark_offline_genesis(&self, namespace: &Name) -> Result<String, String> {
+    fn mark_offline(&self, mark: &ndn_cert::OfflineMark) -> Result<String, String> {
         Err(format!(
-            "{namespace}'s offline genesis cannot be marked: the app's storage keeps no marks yet"
+            "{}'s offline mark cannot be kept: the app's storage keeps no marks yet",
+            mark.namespace
         ))
     }
 
-    fn offline_genesis_marks(&self) -> Result<Vec<Name>, String> {
+    fn offline_marks(&self) -> Result<Vec<ndn_cert::OfflineMark>, String> {
         Ok(Vec::new())
     }
 
-    fn clear_offline_genesis(&self, _namespace: &Name) -> Result<(), String> {
-        Ok(())
+    fn clear_offline_mark(&self, _mark: &ndn_cert::OfflineMark) -> Result<bool, String> {
+        Ok(false)
     }
 
     /// The host persists each version it is handed, so it forgets them
