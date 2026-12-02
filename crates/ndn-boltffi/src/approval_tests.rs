@@ -92,7 +92,7 @@ impl Namespace {
         let ns: Name = ns.parse().unwrap();
         let rt = tokio::runtime::Runtime::new().unwrap();
         let root = TempDir::new("root");
-        let pib = FilePib::new(root.path()).unwrap();
+        let pib = FilePib::create(root.path(), None, ndn_security::KeyStore::File).unwrap();
         let out = rt
             .block_on(init_namespace_in_pib(
                 &pib,

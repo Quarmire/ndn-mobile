@@ -31,12 +31,11 @@ use bytes::Bytes;
 use ndn_cert::RequestStore;
 use ndn_cert::report::TrustEvent;
 use ndn_namespace::{
-    Activation, ContextStore, HostWords, KeyUnavailable, KeyVault, Participant, ParticipantParts,
-    StoredContext,
+    Activation, ContextStore, HostWords, KeyVault, Participant, ParticipantParts, StoredContext,
 };
 use ndn_packet::{Data, Name};
 use ndn_security::safebag::SafeBag;
-use ndn_security::{Certificate, EcdsaP256Signer, SignedTrustContext, Signer};
+use ndn_security::{Certificate, EcdsaP256Signer, KeyUnavailable, SignedTrustContext, Signer};
 
 use super::{Chains, IdentityCore, identity_of_key};
 use crate::types::{NdnContext, NdnEnrolledIdentity, NdnError, NdnMembership};

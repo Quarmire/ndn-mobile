@@ -92,7 +92,19 @@ async fn run() -> Result<()> {
         .join(".ripple-peer");
     std::fs::create_dir_all(&id_dir).ok();
     let id_path = id_dir.join(name_str.trim_start_matches('/').replace('/', "_"));
-    let keychain = ndn_security::KeyChain::open_or_create(&id_path, &name_str)
+    // This example builds in no OS keychain: its key is kept in a file,
+    // recorded in the PIB (`custody.toml new_keys`) before the first key.
+    let pib = ndn_security::FilePib::new(&id_path, None)
+        .map_err(|e| anyhow::anyhow!("identity PIB: {e}"))?;
+    if pib
+        .new_keys()
+        .map_err(|e| anyhow::anyhow!("identity PIB: {e}"))?
+        .is_none()
+    {
+        pib.set_new_keys(ndn_security::KeyStore::File)
+            .map_err(|e| anyhow::anyhow!("identity PIB: {e}"))?;
+    }
+    let keychain = ndn_security::KeyChain::open_or_create(&id_path, &name_str, None)
         .map_err(|e| anyhow::anyhow!("identity: {e}"))?;
     let pinned: Option<ndn_security::Certificate> = match std::env::var("RIPPLE_TRUST") {
         Ok(cert_path) => {
