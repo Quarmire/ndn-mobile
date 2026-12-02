@@ -362,10 +362,16 @@ impl PhoneLinks {
         )
     }
 
-    /// Tell every linked device this one is going, then stop.
-    pub(crate) async fn shutdown(self) {
-        self.links.shutdown().await;
+    /// Tell every linked device this one is going, then stop: no link face
+    /// or route is left in the engine. Refused, nothing stopped, from a task
+    /// of the links.
+    pub(crate) async fn shutdown(&self) -> Result<(), NdnError> {
+        self.links
+            .shutdown()
+            .await
+            .map_err(|refused| NdnError::engine(refused.to_string()))?;
         self.cancel.cancel();
+        Ok(())
     }
 }
 

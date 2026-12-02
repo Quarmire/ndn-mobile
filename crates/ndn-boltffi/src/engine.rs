@@ -193,9 +193,14 @@ impl NdnEngine {
     }
 
     /// Drains in-flight packets; the engine is unusable after this returns.
-    /// Linked devices are told first that this one is going.
+    /// Linked devices are told first that this one is going. When the links
+    /// refuse to stop ([`Self::stop_links`]) nothing is stopped and the
+    /// refusal is logged.
     pub fn shutdown(&self) {
-        self.stop_links();
+        if let Err(refused) = self.stop_links() {
+            tracing::error!("the engine is not shut down: {refused}");
+            return;
+        }
         #[cfg(feature = "identity")]
         self.identity_core.close();
         if let Some(engine) = self.inner.lock().unwrap().take() {
@@ -254,15 +259,21 @@ impl NdnEngine {
     }
 
     /// Stop the links: linked devices are told this one is going, link
-    /// faces and their routes go. No-op when links do not run.
-    pub fn stop_links(&self) {
+    /// faces and their routes go. No-op when links do not run. Refused,
+    /// the links still running, when called from a task of the links: call
+    /// it from the app's own thread.
+    pub fn stop_links(&self) -> Result<(), NdnError> {
         #[cfg(all(unix, feature = "identity"))]
         {
             let links = self.links.lock().take();
-            if let Some(links) = links {
-                self.rt.block_on(links.shutdown());
+            if let Some(links) = links
+                && let Err(refused) = self.rt.block_on(links.shutdown())
+            {
+                *self.links.lock() = Some(links);
+                return Err(refused);
             }
         }
+        Ok(())
     }
 
     /// Use another relay: identified by its expected key (a relay of

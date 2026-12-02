@@ -688,7 +688,7 @@ fn the_link_calls_say_why_they_refuse() {
     assert!(unknown.contains("link_status"), "{unknown}");
     phone.remove_relay("home".into()).unwrap();
     assert!(link(&status(&phone), "home").is_none());
-    phone.stop_links();
+    phone.stop_links().unwrap();
     assert!(phone.link_status().is_err());
     phone.shutdown();
 }
