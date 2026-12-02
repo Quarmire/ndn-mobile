@@ -244,7 +244,10 @@ impl Host {
                 reliability: Default::default(),
             };
             setup(&mut s);
-            (Links::start(s, cancel.clone()), addr)
+            (
+                Links::start(s, cancel.clone(), &tokio_util::task::TaskTracker::new()),
+                addr,
+            )
         });
         Self {
             rt,

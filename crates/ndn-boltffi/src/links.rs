@@ -216,6 +216,8 @@ impl PhoneLinks {
                 reliability: Default::default(),
             },
             cancel.clone(),
+            // `shutdown` awaits `Links::shutdown`, which waits for every task of the links.
+            &tokio_util::task::TaskTracker::new(),
         );
         // An app starts links from the foreground; it says otherwise with
         // set_app_active(false).
