@@ -86,6 +86,35 @@ impl ContextStore for AppContexts {
     fn stored_cut_manifests(&self, _namespace: &Name) -> Result<Vec<Bytes>, String> {
         Ok(Vec::new())
     }
+
+    /// The app keeps no marks here, so an introduction's offline adoption is
+    /// refused (fail closed) until the app persists marks itself.
+    fn mark_offline_genesis(&self, namespace: &Name) -> Result<String, String> {
+        Err(format!(
+            "{namespace}'s offline genesis cannot be marked: the app's storage keeps no marks yet"
+        ))
+    }
+
+    fn offline_genesis_marks(&self) -> Result<Vec<Name>, String> {
+        Ok(Vec::new())
+    }
+
+    fn clear_offline_genesis(&self, _namespace: &Name) -> Result<(), String> {
+        Ok(())
+    }
+
+    /// The host persists each version it is handed, so it forgets them
+    /// there: nothing is kept here past one operation.
+    fn forget(&self, namespace: &Name) -> Result<Option<String>, String> {
+        Err(format!(
+            "{namespace} is kept in the app's storage, not here: the app forgets it there, then \
+             adopts what it keeps again at launch"
+        ))
+    }
+
+    fn unfinished_forgets(&self) -> Result<Vec<Name>, String> {
+        Ok(Vec::new())
+    }
 }
 
 impl AppContexts {
