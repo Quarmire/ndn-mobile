@@ -14,9 +14,10 @@ use ndn_cert::approval::DEFAULT_REQUEST_TTL;
 use ndn_cert::ca::{CaConfig, CaState};
 use ndn_cert::challenge::ChallengeHandler;
 use ndn_cert::{
-    ApprovalPoll, ApprovalService, ApprovalStore, Decision, DeviceApprovalChallenge, FileCaStore,
-    HierarchicalPolicy, NewRootStore, RequestStore, RolePolicy, anchor_fingerprint, ca_key_name,
-    init_namespace_in_pib, new_device_key_name,
+    ApprovalPolicy, ApprovalPoll, ApprovalService, ApprovalStore, Decision,
+    DeviceApprovalChallenge, FileCaStore, HierarchicalPolicy, NamespacePolicies, NewRootStore,
+    RequestStore, RolePolicy, anchor_fingerprint, ca_key_name, init_namespace_in_pib_with,
+    new_device_key_name,
 };
 use ndn_packet::encode::DataBuilder;
 use ndn_packet::{Data, Interest, Name, SignatureType};
@@ -87,19 +88,25 @@ impl Namespace {
         Self::of(NS)
     }
 
-    /// The namespace `ns`, rooted on its own root device.
+    /// The namespace `ns`, rooted on its own root device, its admins and
+    /// nodes enrolled by an admin's approval alone ([`ApprovalPolicy::default`]:
+    /// a namespace made before members were confirmed).
     fn of(ns: &str) -> Self {
         let ns: Name = ns.parse().unwrap();
         let rt = tokio::runtime::Runtime::new().unwrap();
         let root = TempDir::new("root");
         let pib = FilePib::create(root.path(), None, ndn_security::KeyStore::File).unwrap();
         let out = rt
-            .block_on(init_namespace_in_pib(
+            .block_on(init_namespace_in_pib_with(
                 &pib,
                 &ns,
                 "desk",
                 false,
                 &NewRootStore::File,
+                &NamespacePolicies {
+                    approval: ApprovalPolicy::default(),
+                    ..Default::default()
+                },
             ))
             .unwrap();
         let mgr = SecurityManager::new();
