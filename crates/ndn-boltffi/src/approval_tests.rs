@@ -344,6 +344,7 @@ fn member(bob: &Namespace) -> NdnEngine {
                 Arc::clone(&key),
                 resume.as_deref(),
                 None,
+                None,
             ))
             .unwrap()
     };

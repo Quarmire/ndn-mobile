@@ -146,6 +146,7 @@ impl IdentityCore {
                 &ca_prefix,
                 role,
                 token,
+                None,
                 enrolling,
             ))
             .map_err(fail)?;
