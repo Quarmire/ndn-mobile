@@ -2656,8 +2656,9 @@ mod identity_tests {
     }
 
     /// A file recovery kit is a SafeBag too, but of a namespace's recovery
-    /// key: the parsed bag keeps the kit's namespace and expected
-    /// fingerprint, and `load_identity` refuses to make it the operator.
+    /// key: the parsed bag keeps the kit's namespace (and carries no
+    /// expected fingerprint: kits write none), and `load_identity` refuses
+    /// to make it the operator.
     #[test]
     fn load_identity_refuses_a_namespace_recovery_kit() {
         let ns: Name = "/home/bob".parse().unwrap();
@@ -2669,12 +2670,7 @@ mod identity_tests {
             )))
             .unwrap();
         let passphrase = ndn_cert::RootSecret::new(b"kit passphrase".to_vec());
-        let public = ndn_cert::KitPublic {
-            fingerprint: Some([7; 32]),
-            lineage: Vec::new(),
-            written_secs: None,
-            endpoints: Vec::new(),
-        };
+        let public = ndn_cert::KitPublic::default();
         let uri = ndn_cert::seal_file_kit(&seed, &anchor, &ns, &public, &passphrase).unwrap();
         let crate::types::NdnTrustEnvelope::Bag {
             key_name,
@@ -2687,7 +2683,7 @@ mod identity_tests {
             panic!("a file kit is a bag");
         };
         assert_eq!(namespace.as_deref(), Some("/home/bob"));
-        assert_eq!(fingerprint, Some(vec![7; 32]));
+        assert_eq!(fingerprint, None);
 
         let engine = NdnEngine::new(test_config()).unwrap();
         let err = engine
