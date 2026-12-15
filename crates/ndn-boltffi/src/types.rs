@@ -594,6 +594,15 @@ pub enum NdnTrustEnvelope {
         /// The namespace's expected fingerprint (32 bytes) when the kit was
         /// made, when the kit carries it.
         fingerprint: Option<Vec<u8>>,
+        /// A recovery kit's own copy of the namespace: its shortest lineage
+        /// up to the kit's version, oldest first (signed trust-context Data
+        /// wires; empty for a kit made before kits carried one).
+        lineage: Vec<Vec<u8>>,
+        /// When `lineage` was written (Unix seconds), when the kit says.
+        lineage_at: Option<u64>,
+        /// The person's Hub endpoints (`<ip>:<port>`) the kit carries: hints
+        /// where a recovery looks for the newest version, proving nothing.
+        endpoints: Vec<String>,
     },
     /// An ephemeral scoped capability (pairing). `is_grant` distinguishes a
     /// peer's request (false) from an issued grant (true); `grant` carries the

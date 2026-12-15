@@ -2669,12 +2669,19 @@ mod identity_tests {
             )))
             .unwrap();
         let passphrase = ndn_cert::RootSecret::new(b"kit passphrase".to_vec());
-        let uri = ndn_cert::seal_file_kit(&seed, &anchor, &ns, Some([7; 32]), &passphrase).unwrap();
+        let public = ndn_cert::KitPublic {
+            fingerprint: Some([7; 32]),
+            lineage: Vec::new(),
+            written_secs: None,
+            endpoints: Vec::new(),
+        };
+        let uri = ndn_cert::seal_file_kit(&seed, &anchor, &ns, &public, &passphrase).unwrap();
         let crate::types::NdnTrustEnvelope::Bag {
             key_name,
             safebag,
             namespace,
             fingerprint,
+            ..
         } = crate::NdnTrust::parse(uri).unwrap()
         else {
             panic!("a file kit is a bag");

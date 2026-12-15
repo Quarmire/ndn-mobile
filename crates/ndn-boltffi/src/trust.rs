@@ -144,11 +144,17 @@ fn convert(e: TrustEnvelope) -> Result<NdnTrustEnvelope, NdnError> {
             safebag,
             namespace,
             fingerprint,
+            lineage,
+            lineage_at,
+            endpoints,
         } => NdnTrustEnvelope::Bag {
             key_name,
             safebag: safebag.to_vec(),
             namespace,
             fingerprint: fingerprint.map(|fp| fp.to_vec()),
+            lineage: lineage.iter().map(|d| d.to_vec()).collect(),
+            lineage_at,
+            endpoints: endpoints.iter().map(ToString::to_string).collect(),
         },
         TrustEnvelope::Capability(c) => NdnTrustEnvelope::Capability {
             is_grant: matches!(c.direction, CapDirection::Grant),
@@ -171,8 +177,9 @@ fn convert(e: TrustEnvelope) -> Result<NdnTrustEnvelope, NdnError> {
 mod tests {
     use super::*;
 
-    /// A file recovery kit keeps its namespace and expected fingerprint; a
-    /// key-migration bag has neither.
+    /// A file recovery kit keeps its namespace, expected fingerprint, its own
+    /// copy of the namespace and the Hub's endpoints; a key-migration bag has
+    /// none of them.
     #[test]
     fn bag_keeps_namespace_and_fingerprint() {
         let kit = TrustEnvelope::Bag {
@@ -180,11 +187,17 @@ mod tests {
             safebag: Bytes::from_static(b"\x80\x02\x00\x00"),
             namespace: Some("/home/bob".into()),
             fingerprint: Some([7; 32]),
+            lineage: vec![Bytes::from_static(b"\x06\x00")],
+            lineage_at: Some(1_700_000_000),
+            endpoints: vec!["192.0.2.7:6363".parse().unwrap()],
         };
         let NdnTrustEnvelope::Bag {
             key_name,
             namespace,
             fingerprint,
+            lineage,
+            lineage_at,
+            endpoints,
             ..
         } = NdnTrust::parse(kit.to_uri()).unwrap()
         else {
@@ -193,12 +206,18 @@ mod tests {
         assert_eq!(key_name, "/home/bob/KEY/r0011223344556677");
         assert_eq!(namespace.as_deref(), Some("/home/bob"));
         assert_eq!(fingerprint, Some(vec![7; 32]));
+        assert_eq!(lineage, vec![b"\x06\x00".to_vec()]);
+        assert_eq!(lineage_at, Some(1_700_000_000));
+        assert_eq!(endpoints, vec!["192.0.2.7:6363".to_string()]);
 
         let plain = TrustEnvelope::Bag {
             key_name: "/home/bob/admin/phone/KEY/device".into(),
             safebag: Bytes::from_static(b"\x80\x02\x00\x00"),
             namespace: None,
             fingerprint: None,
+            lineage: Vec::new(),
+            lineage_at: None,
+            endpoints: Vec::new(),
         };
         let NdnTrustEnvelope::Bag {
             namespace,
