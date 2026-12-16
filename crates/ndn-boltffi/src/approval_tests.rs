@@ -345,6 +345,7 @@ fn member(bob: &Namespace) -> NdnEngine {
                 resume.as_deref(),
                 None,
                 None,
+                None,
             ))
             .unwrap()
     };
