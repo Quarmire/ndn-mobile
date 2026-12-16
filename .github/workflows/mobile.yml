@@ -23,9 +23,9 @@ jobs:
       - uses: actions/checkout@v4
         with: { path: ndn-mobile }
       - uses: actions/checkout@v4
-        with: { repository: "${{ github.repository_owner }}/ndn-rs", ref: dfa60dbbe52401ab63202fa6c720d65703bd254c, path: ndn-rs } # pinned sibling; bump deliberately
+        with: { repository: "${{ github.repository_owner }}/ndn-rs", ref: d4bab05b118c4dcdad438635ad11607e63245cbb, path: ndn-rs } # pinned sibling; bump deliberately
       - uses: actions/checkout@v4
-        with: { repository: "${{ github.repository_owner }}/ndn-ext", ref: 11573deb2c32d64e0e5c61a77b12930a8d64194e, path: ndn-ext } # pinned sibling; bump deliberately
+        with: { repository: "${{ github.repository_owner }}/ndn-ext", ref: 36debfa1f0bae42a0b7333589f49af0ed5ec6b19, path: ndn-ext } # pinned sibling; bump deliberately
       - uses: actions/checkout@v4
         with: { repository: "${{ github.repository_owner }}/ndn-radio", ref: 55514d1bdf63ef1628b1db388d9d694baededc24, path: ndn-radio } # pinned sibling (ndn-phy-ble, ndn-coding); bump deliberately
       - uses: actions/checkout@v4
@@ -45,9 +45,9 @@ jobs:
       - uses: actions/checkout@v4
         with: { path: ndn-mobile }
       - uses: actions/checkout@v4
-        with: { repository: "${{ github.repository_owner }}/ndn-rs", ref: dfa60dbbe52401ab63202fa6c720d65703bd254c, path: ndn-rs } # pinned sibling; bump deliberately
+        with: { repository: "${{ github.repository_owner }}/ndn-rs", ref: d4bab05b118c4dcdad438635ad11607e63245cbb, path: ndn-rs } # pinned sibling; bump deliberately
       - uses: actions/checkout@v4
-        with: { repository: "${{ github.repository_owner }}/ndn-ext", ref: 11573deb2c32d64e0e5c61a77b12930a8d64194e, path: ndn-ext } # pinned sibling; bump deliberately
+        with: { repository: "${{ github.repository_owner }}/ndn-ext", ref: 36debfa1f0bae42a0b7333589f49af0ed5ec6b19, path: ndn-ext } # pinned sibling; bump deliberately
       - uses: actions/checkout@v4
         with: { repository: "${{ github.repository_owner }}/ndn-radio", ref: 55514d1bdf63ef1628b1db388d9d694baededc24, path: ndn-radio } # pinned sibling (ndn-phy-ble, ndn-coding); bump deliberately
       - uses: actions/checkout@v4
@@ -69,9 +69,9 @@ jobs:
       - uses: actions/checkout@v4
         with: { path: ndn-mobile }
       - uses: actions/checkout@v4
-        with: { repository: "${{ github.repository_owner }}/ndn-rs", ref: dfa60dbbe52401ab63202fa6c720d65703bd254c, path: ndn-rs } # pinned sibling; bump deliberately
+        with: { repository: "${{ github.repository_owner }}/ndn-rs", ref: d4bab05b118c4dcdad438635ad11607e63245cbb, path: ndn-rs } # pinned sibling; bump deliberately
       - uses: actions/checkout@v4
-        with: { repository: "${{ github.repository_owner }}/ndn-ext", ref: 11573deb2c32d64e0e5c61a77b12930a8d64194e, path: ndn-ext } # pinned sibling; bump deliberately
+        with: { repository: "${{ github.repository_owner }}/ndn-ext", ref: 36debfa1f0bae42a0b7333589f49af0ed5ec6b19, path: ndn-ext } # pinned sibling; bump deliberately
       - uses: actions/checkout@v4
         with: { repository: "${{ github.repository_owner }}/ndn-radio", ref: 55514d1bdf63ef1628b1db388d9d694baededc24, path: ndn-radio } # pinned sibling (ndn-phy-ble, ndn-coding); bump deliberately
       - uses: actions/checkout@v4
