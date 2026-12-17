@@ -968,6 +968,9 @@ impl NdnError {
             // A producer refused to sign `name`; its text says why and what
             // to do.
             AppError::Signing(e) => NdnError::Identity { msg: e.to_string() },
+            // Nothing was sent: the face gives no answer token to echo; the
+            // text says how to enable one or reply publicly.
+            AppError::NoAnswerToken => NdnError::Engine { msg: e.to_string() },
         }
     }
 
